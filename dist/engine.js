@@ -89,3 +89,22 @@ export function blendPixel(data,i,rgb,opacity){
  for(let c=0;c<3;c++)data[i+c]=Math.round((rgb[c]*opacity+data[i+c]*a*(1-opacity))/out);
  data[i+3]=Math.round(out*255);
 }
+
+// Paper that is not white. A scanned or generated page can come with pale grey paper, and anything
+// darker than the outline threshold in segmentRegions reads as outline: on such a page every pixel
+// is "ink" and no shape can be filled. paperWhite finds the paper's own brightness (the commonest
+// light value on the page) and whitenPaper stretches the page so that value becomes white. A page
+// whose paper is already white is left untouched.
+export function paperWhite(rgba){
+ const hist=new Uint32Array(256);
+ for(let i=0;i<rgba.length;i+=4)hist[Math.round((rgba[i]+rgba[i+1]+rgba[i+2])/3)]++;
+ let mode=255;for(let v=170;v<256;v++)if(hist[v]>hist[mode])mode=v;
+ // A few levels below the commonest value, so the paper's own grain lands on white as well.
+ return mode>=250?255:Math.max(200,mode-6);
+}
+export function whitenPaper(rgba,white){
+ if(white>=255)return false;
+ const curve=new Uint8ClampedArray(256);for(let v=0;v<256;v++)curve[v]=Math.round(v*255/white);
+ for(let i=0;i<rgba.length;i+=4){rgba[i]=curve[rgba[i]];rgba[i+1]=curve[rgba[i+1]];rgba[i+2]=curve[rgba[i+2]];}
+ return true;
+}

@@ -39,3 +39,19 @@ test('regionAt keeps its four pixel reach',()=>{
  const w=20,h=20,labels=new Uint32Array(w*h);labels[10*w+14]=7;
  assert.equal(regionAt(labels,w,h,10,10),7);assert.equal(regionAt(labels,w,h,9,10),0);
 });
+
+// Off-white paper. A page whose paper is pale grey reads as all outline, so nothing on it can be filled.
+import {paperWhite,whitenPaper} from '../dist/engine.js';
+function greyPage(paper){const w=40,h=40,p=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){const v=paper+(i%3)-1;p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255;}const black=(x,y)=>{const i=(y*w+x)*4;p[i]=p[i+1]=p[i+2]=0;};for(let k=8;k<=30;k++){black(k,8);black(k,30);black(8,k);black(30,k);}return {p,w,h};}
+test('Grey paper is found and stretched to white, so its shapes can be filled',()=>{
+ const {p,w,h}=greyPage(231);
+ assert.equal(segmentRegions(p,w,h,false).count,0,'on grey paper every pixel reads as outline');
+ const white=paperWhite(p);assert.ok(white<240&&white>=200,'paper level found: '+white);
+ assert.equal(whitenPaper(p,white),true);
+ const r=segmentRegions(p,w,h,false);assert.equal(r.count,2,'the square and the area around it');
+ assert.equal(p[0],255,'paper is white');assert.equal(p[(8*w+8)*4],0,'outline stays black');
+});
+test('White paper is left exactly as it is',()=>{
+ const {p}=greyPage(254),before=p.slice();
+ assert.equal(paperWhite(p),255);assert.equal(whitenPaper(p,255),false);assert.deepEqual(p,before);
+});

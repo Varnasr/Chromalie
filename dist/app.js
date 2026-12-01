@@ -1,5 +1,6 @@
-import {regionAt,regionNear,hexToRgb,shadeColour,blendPixel,isBackgroundArea,maskPixels,stabilisePoint} from './engine.js';
+import {regionAt,regionNear,hexToRgb,shadeColour,blendPixel,isBackgroundArea,maskPixels,stabilisePoint,paperWhite,whitenPaper} from './engine.js';
 import {brand,applyCollectionNames,footerHeight,drawBrandFooter,matchesSearch,MIN_SHAPE_PIXELS} from './brand.js';
+import {pagePalette} from './palettes.js';
 const $=id=>document.getElementById(id), icon=name=>`<svg><use href="#i-${name}"/></svg>`;
 const palettes={
  everyday:['#ed3b42','#f66b27','#ffb51b','#ffe44b','#78c83e','#16a765','#11b8ad','#16a4e0','#2766d7','#6549c8','#ad4fc2','#e84c99','#f4a7b9','#f5d2aa','#a9d6f2','#b7dfaa','#8b5c42','#6f747a','#ffffff','#20252b'],
@@ -7,11 +8,14 @@ const palettes={
  bright:['#ef5654','#f99740','#ffd657','#9cc852','#49a475','#21b2ac','#49aed9','#4782cd','#615aaf','#a862b7','#dd659d','#f2a6a2','#ffecce','#b6d7a0','#bdceef','#5d6687','#744941','#323d3c'],
  earth:['#715744','#9f7760','#c89571','#dbb78c','#e2c998','#ecd9b8','#5c6949','#819166','#a9ad83','#c2bb96','#844c4c','#b97970','#d69c8b','#5b7580','#8eabae','#cccac3','#f2eee3','#333a33'],
  pastel:['#e6b1b0','#ebc6ae','#f0dcac','#d9deb5','#bcd4bf','#bdded6','#b9d3e2','#bbc5df','#ccc0df','#d7b8d0','#efd0d7','#f2e7d4','#f8f5e9','#d9d6cf','#b2b5a6','#a3adb7','#c4aab0','#878f89'],
+ page:[],
  ocean:['#263c62','#3c5b83','#4a799e','#69a4ba','#8ac3cd','#b1dbd8','#267f7d','#439c91','#83b9a5','#aecbae','#c6d5b9','#e4e2bd','#c9ac7f','#9c765b','#e5c9b3','#f1e8d9','#899cac','#455e63']
 };
+palettes.page=[...palettes.everyday];
+let favourites=new Set();
 let catalog={pages:[],books:[]},category='All',view='library',visible=24,filtered=[],saved=new Map(),db,customPalette=[];
 const brushDefs=[['fill','Solid fill'],['pencil','Pencil'],['marker','Marker'],['paint','Acrylic paint'],['oil','Oil paint'],['gouache','Gouache'],['coloured-pencil','Coloured pencil'],['watercolour','Watercolour'],['pastel','Pastel'],['charcoal','Charcoal'],['drybrush','Dry brush'],['smudge','Soft smudge'],['airbrush','Airbrush'],['glitter','Glitter'],['ink','Calligraphy ink'],['gradient','Gradient']];
-let current=null,mode='auto',tool='pencil',lastBrush='pencil',colour='#2766d7',baseColour=colour,size=30,opacity=1,labels=null,regionAreas=null,regionEdges=null,regionReady=false,worker=null,epoch=0;
+let current=null,mode='fill',tool='fill',lastBrush='pencil',colour='#2766d7',baseColour=colour,size=30,opacity=1,labels=null,regionAreas=null,regionEdges=null,regionReady=false,worker=null,epoch=0;
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),paint=document.createElement('canvas'),pc=paint.getContext('2d',{willReadFrequently:true}),ink=document.createElement('canvas'),ic=ink.getContext('2d',{willReadFrequently:true}),stroke=document.createElement('canvas'),sc=stroke.getContext('2d'),mask=document.createElement('canvas'),mc=mask.getContext('2d'),clipped=document.createElement('canvas'),cc=clipped.getContext('2d'),selectionCanvas=$('selection-overlay'),selCtx=selectionCanvas.getContext('2d');
 const eraserPreview=document.createElement('canvas'),epc=eraserPreview.getContext('2d');
 let paintLayers=[],activeLayer=0;
@@ -76,7 +80,7 @@ $('close-dialog').onclick=$('dialog-ok').onclick=()=> $('info-dialog').close();
 async function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('colour-room',1);req.onupgradeneeded=()=>{req.result.createObjectStore('artwork',{keyPath:'id'});req.result.createObjectStore('settings');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function dbGet(store,key){if(!db)return Promise.resolve(null);return new Promise((resolve,reject)=>{const req=db.transaction(store).objectStore(store).get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function dbPut(store,value,key){if(!db)return Promise.reject(Error('Storage unavailable'));return new Promise((resolve,reject)=>{const t=db.transaction(store,'readwrite');if(key===undefined)t.objectStore(store).put(value);else t.objectStore(store).put(value,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
-async function loadSaved(){if(!db)return;await new Promise((resolve,reject)=>{const req=db.transaction('artwork').objectStore('artwork').openCursor();req.onsuccess=()=>{const c=req.result;if(!c)return resolve();const v=c.value;saved.set(v.id,{id:v.id,thumb:v.thumb,updated:v.updated,finished:!!v.finished});c.continue();};req.onerror=()=>reject(req.error);});updateWorkCount();customPalette=await dbGet('settings','palette')||[];const previousPalette=await dbGet('settings','selected-palette');if(previousPalette&&Object.hasOwn(palettes,previousPalette)||previousPalette==='custom')$('palette-select').value=previousPalette;}
+async function loadSaved(){if(!db)return;await new Promise((resolve,reject)=>{const req=db.transaction('artwork').objectStore('artwork').openCursor();req.onsuccess=()=>{const c=req.result;if(!c)return resolve();const v=c.value;saved.set(v.id,{id:v.id,thumb:v.thumb,updated:v.updated,finished:!!v.finished});c.continue();};req.onerror=()=>reject(req.error);});updateWorkCount();customPalette=await dbGet('settings','palette')||[];favourites=new Set(await dbGet('settings','favourites')||[]);const previousPalette=await dbGet('settings','selected-palette');if(previousPalette&&Object.hasOwn(palettes,previousPalette)||previousPalette==='custom')$('palette-select').value=previousPalette;}
 function updateWorkCount(){$('work-count').textContent=saved.size?`(${saved.size})`:'';updatePageCount();}
 const blobOf=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Could not save image')),'image/png'));
 function compose(target){const c=target.getContext('2d');c.clearRect(0,0,target.width,target.height);c.fillStyle='white';c.fillRect(0,0,target.width,target.height);compositeLayers(target);c.globalCompositeOperation='multiply';c.drawImage(ink,0,0,target.width,target.height);c.globalCompositeOperation='source-over';}
@@ -99,31 +103,65 @@ const urls=[];
 function renderLibrary(){
  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
  const q=$('search').value.toLowerCase().trim(),book=$('book-filter').value,level=$('detail-filter').value;
- filtered=catalog.pages.filter(p=>(category==='All'||p.category===category)&&(book==='all'||p.book===book)&&(level==='all'||p.level===level)&&(!q||matchesSearch(p,q))&&(view!=='work'||saved.has(p.id)));
+ filtered=catalog.pages.filter(p=>(category==='All'||(category==='Favourites'?favourites.has(p.id):p.category===category))&&(book==='all'||p.book===book)&&(level==='all'||p.level===level)&&(!q||matchesSearch(p,q))&&(view!=='work'||saved.has(p.id)));
  if(view==='work')filtered.sort((a,b)=>saved.get(b.id).updated-saved.get(a.id).updated);
  $('result-count').textContent=`${filtered.length} ${filtered.length===1?'page':'pages'}`;
  $('page-grid').replaceChildren();
  for(const p of filtered.slice(0,visible)){
+  const cell=document.createElement('div');cell.className='page-cell';
   const b=document.createElement('button');b.className='page-card';b.setAttribute('aria-label',`Colour ${p.title}`);
   const item=saved.get(p.id);let thumb=p.thumb;
   if(view==='work'&&item?.thumb){thumb=URL.createObjectURL(item.thumb);urls.push(thumb);}
   b.innerHTML=`<div class="page-preview"><div class="sheet-thumbnail"><img class="page-art" loading="lazy" decoding="async" src="${thumb}" alt="${p.title}, ${p.subject}"><div class="sheet-brand"><img src="wordmark.svg" alt="Chromalie"></div></div><span class="page-hover">${item?'Keep colouring':'Start colouring'}</span>${item?`<span class="saved-chip">${item.finished?'Finished':'Saved'}</span>`:''}</div><h3>${p.title}</h3><div class="page-meta"><span>${p.series||p.subject}</span><span>${p.level}</span></div>`;
   if(view==='work')b.querySelector('.page-art').alt=`Your coloured ${p.title}`;
-  b.onclick=()=>openPage(p);$('page-grid').append(b);
+  b.onclick=()=>openPage(p);
+  // Under each card: keep the page as a favourite, or print it blank for crayons and pencils.
+  const tools=document.createElement('div');tools.className='page-tools';
+  const fav=document.createElement('button');fav.type='button';fav.className='page-fav';
+  const paintFav=()=>{const on=favourites.has(p.id);fav.setAttribute('aria-pressed',String(on));fav.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7.5 2.4c0 5.5-7.5 10.1-7.5 10.1z" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Favourite</span>`;fav.setAttribute('aria-label',`${on?'Remove':'Add'} ${p.title} ${on?'from':'to'} favourites`);};
+  paintFav();fav.onclick=()=>{toggleFavourite(p.id);if(category==='Favourites')renderLibrary();else paintFav();};
+  const blank=document.createElement('button');blank.type='button';blank.className='page-blank';blank.innerHTML=`${icon('print')}<span>Print</span>`;blank.setAttribute('aria-label',`Print ${p.title} blank, to colour by hand`);blank.onclick=()=>printBlank(p,blank);
+  tools.append(fav,blank);cell.append(b,tools);$('page-grid').append(cell);
  }
  $('empty').hidden=filtered.length>0;$('load-more').hidden=filtered.length<=visible;
  if(view==='work'&&!filtered.length){$('empty').querySelector('h3').textContent=saved.size?'No pages match these filters.':'Your colours will live here.';$('empty').querySelector('p').textContent=saved.size?'Try another search or subject.':'Open any page and colour a shape. Your progress saves on this browser.';}else{$('empty').querySelector('h3').textContent='No pages match these filters.';$('empty').querySelector('p').textContent='Try another search or browse all subjects.';}
 }
+// Favourites: a list of page ids kept with the other settings on this device. The Favourites chip
+// appears beside the subjects once there is one.
+async function toggleFavourite(id){
+ if(favourites.has(id))favourites.delete(id);else favourites.add(id);
+ updateFavouriteChip();
+ if(storageEnabled&&db)try{await dbPut('settings',[...favourites],'favourites');}catch(e){toast('Favourites are kept for this visit only.');}
+ else if(!storageEnabled)toast('Favourites are kept for this visit only. Device saving is off.');
+}
+function updateFavouriteChip(){const chip=document.querySelector('[data-category="Favourites"]');if(!chip)return;chip.hidden=!favourites.size;chip.textContent=`Favourites (${favourites.size})`;if(!favourites.size&&category==='Favourites'){category='All';document.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('active',b.dataset.category==='All'));renderLibrary();}}
+// Print a page with no colour on it, straight from the library.
+async function printBlank(p,button){
+ if(button?.disabled)return;if(button)button.disabled=true;
+ try{
+  const img=new Image();img.src=p.image;await img.decode();
+  const src=document.createElement('canvas');src.width=p.width;src.height=p.height;const g=src.getContext('2d',{willReadFrequently:true});g.fillStyle='white';g.fillRect(0,0,src.width,src.height);g.drawImage(img,0,0);
+  const im=g.getImageData(0,0,src.width,src.height);if(whitenPaper(im.data,paperWhite(im.data)))g.putImageData(im,0,0);
+  const {lines}=inkAt(2,src,p.style),out=document.createElement('canvas');out.width=lines.width;out.height=lines.height+footerHeight(lines.width);
+  const c=out.getContext('2d');c.fillStyle='white';c.fillRect(0,0,out.width,out.height);c.drawImage(lines,0,0);drawBrandFooter(c,out.width,lines.height,p);
+  window.dispatchEvent(new CustomEvent('chromalie:print',{detail:p}));
+  printPicture(await blobOf(out));
+ }catch(e){toast('This page could not be prepared for printing. Please try again.');}
+ finally{if(button)button.disabled=false;}
+}
+function printPicture(blob){const url=URL.createObjectURL(blob),im=document.createElement('img');im.className='print-art';im.alt='';im.src=url;document.body.append(im);im.onload=()=>{window.print();setTimeout(()=>{im.remove();URL.revokeObjectURL(url);},1000);};}
 function resetFilters(){category='All';$('search').value='';$('book-filter').value='all';$('detail-filter').value='all';if(view==='work'&&!saved.size)setView('library');document.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('active',b.dataset.category==='All'));renderLibrary();}
 $('reset-filters').onclick=resetFilters;
 $('load-more').onclick=()=>{visible+=24;renderLibrary();};
 $('search').oninput=$('book-filter').onchange=$('detail-filter').onchange=()=>{visible=24;renderLibrary();};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{setView(b.dataset.view);if(view==='work')$('library').scrollIntoView({behavior:'smooth'});});
+$('surprise').onclick=()=>{const pool=filtered.length?filtered:catalog.pages;if(pool.length)openPage(pool[Math.floor(Math.random()*pool.length)]);};
 $('hero-start').onclick=()=> $('library').scrollIntoView({behavior:'smooth'});
 $('header-start').onclick=()=>{if(catalog.pages.length)openPage(catalog.pages.find(p=>p.book==='flowers')||catalog.pages[0]);};
 $('about-button').onclick=()=>showInfo('Your work, on your device','<p>Your pages save in this browser on this device. There is no account and no upload of your artwork.</p><p>Clearing browser data or using a private window can remove saved work. Download a PNG whenever you want a copy to keep or share.</p><p>The collections are prepared from the colouring books provided for this site. The catalogue does not update automatically when the Drive folder changes.</p>');
 
-function renderColours(){const selectedPalette=$('palette-select').value;const remove=$('remove-colour');if(remove)remove.hidden=selectedPalette!=='custom'||!customPalette.includes(baseColour);document.querySelectorAll('[data-palette]').forEach(b=>{const active=b.dataset.palette===selectedPalette;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});const list=selectedPalette==='custom'?customPalette:palettes[selectedPalette];$('swatches').replaceChildren();if(!list.length){const p=document.createElement('span');p.textContent='Add your first colour below.';p.style.cssText='grid-column:1/-1;font-size:10px;color:#72786d';$('swatches').append(p);}for(const c of list){const b=document.createElement('button');b.className='swatch';b.style.background=c;b.classList.toggle('active',c.toLowerCase()===baseColour.toLowerCase());b.setAttribute('aria-label',`Choose colour ${c}`);b.title=c;b.onclick=()=>setColour(c);$('swatches').append(b);}}
+function renderColours(){const selectedPalette=$('palette-select').value;const remove=$('remove-colour');if(remove)remove.hidden=selectedPalette!=='custom'||!customPalette.includes(baseColour);document.querySelectorAll('[data-palette]').forEach(b=>{const active=b.dataset.palette===selectedPalette;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});const pageButton=document.querySelector('[data-palette="page"]');if(pageButton)pageButton.title=pageTheme?`${pageTheme} colours, chosen for this page`:'Colours chosen for this page';const list=selectedPalette==='custom'?customPalette:palettes[selectedPalette];$('swatches').replaceChildren();if(!list.length){const p=document.createElement('span');p.textContent='Add your first colour below.';p.style.cssText='grid-column:1/-1;font-size:10px;color:#72786d';$('swatches').append(p);}for(const c of list){const b=document.createElement('button');b.className='swatch';b.style.background=c;b.classList.toggle('active',c.toLowerCase()===baseColour.toLowerCase());b.setAttribute('aria-label',`Choose colour ${c}`);b.title=c;b.onclick=()=>setColour(c);$('swatches').append(b);}}
+let pageTheme='';
 const recentColours=[];
 // Colour suggestions are purely local; no painting or palette data leaves the device.
 
@@ -616,16 +654,28 @@ function updateProgress(){
  },450);
 }
 function hideLeft(){clearTimeout(leftTimer);leftCanvas.hidden=true;}
+// Brings a part of the page, given in page pixels, to the middle of the screen, as large as fits.
+function zoomTo(x0,y0,x1,y1){
+ const r=$('viewport').getBoundingClientRect(),s=fitWidth/canvas.width,pad=canvas.width/14;
+ zoom=Math.max(1,Math.min(5,r.width/((x1-x0+pad*2)*s),r.height/((y1-y0+pad*2)*s)));
+ panX=-((x0+x1)/2*s-fitWidth/2)*zoom;panY=-((y0+y1)/2*s-fitHeight/2)*zoom;transform();
+}
+let zoomedToLeft=false;
 function showLeft(){
- finishStroke();const m=measureProgress();if(!m)return;
+ finishStroke();
+ // A second tap while the marks are showing puts the whole page back on screen.
+ if(!leftCanvas.hidden&&zoomedToLeft){hideLeft();zoomedToLeft=false;zoom=1;panX=panY=0;fitPage();return;}
+ const m=measureProgress();if(!m)return;
  if(!m.left.length){openFinish();return;}
- const set=new Set(m.left),g=leftCanvas.getContext('2d'),im=g.createImageData(leftCanvas.width,leftCanvas.height),few=m.left.length<=40,mid=new Map();
- for(let i=0;i<labels.length;i++){const id=labels[i];if(!set.has(id))continue;im.data[i*4]=214;im.data[i*4+1]=40;im.data[i*4+2]=130;im.data[i*4+3]=150;if(few){const c=mid.get(id)||[0,0,0];c[0]+=i%leftCanvas.width;c[1]+=Math.floor(i/leftCanvas.width);c[2]++;mid.set(id,c);}}
+ const set=new Set(m.left),g=leftCanvas.getContext('2d'),im=g.createImageData(leftCanvas.width,leftCanvas.height),few=m.left.length<=40,mid=new Map(),near=m.left.length<=12;let bx0=leftCanvas.width,by0=leftCanvas.height,bx1=0,by1=0;
+ for(let i=0;i<labels.length;i++){const id=labels[i];if(!set.has(id))continue;im.data[i*4]=214;im.data[i*4+1]=40;im.data[i*4+2]=130;im.data[i*4+3]=150;if(few){const x=i%leftCanvas.width,y=Math.floor(i/leftCanvas.width),c=mid.get(id)||[0,0,0];c[0]+=x;c[1]+=y;c[2]++;mid.set(id,c);if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;}}
  g.putImageData(im,0,0);
  // When few are left they are small and easy to miss, so each also gets a ring.
  if(few){g.strokeStyle='#d62882';g.lineWidth=Math.max(5,leftCanvas.width/220);for(const [x,y,n] of mid.values()){g.beginPath();g.arc(x/n,y/n,Math.sqrt(n/Math.PI)+leftCanvas.width/45,0,Math.PI*2);g.stroke();}}
- leftCanvas.hidden=false;clearTimeout(leftTimer);leftTimer=setTimeout(hideLeft,7000);
- toast(`${m.left.length} ${m.left.length===1?'shape is':'shapes are'} left, marked in pink.`);
+ leftCanvas.hidden=false;clearTimeout(leftTimer);leftTimer=setTimeout(hideLeft,near?12000:7000);
+ // With a dozen or fewer left they are small and scattered, so the page moves to them.
+ zoomedToLeft=near&&bx1>bx0;if(zoomedToLeft)zoomTo(bx0,by0,bx1,by1);
+ toast(`${m.left.length} ${m.left.length===1?'shape is':'shapes are'} left, marked in pink.${zoomedToLeft?' Tap the count again to see the whole page.':''}`);
 }
 function openFinish(){if(!current||$('finish-dialog').open)return;$('finish-text').textContent=`You coloured all ${progress?.total||''} shapes of ${current.title}. It is saved in My work.`.replace('all  shapes','every shape');$('finish-dialog').showModal();}
 $('progress-pill').onclick=showLeft;
@@ -638,14 +688,14 @@ window.chromalieCatalog=()=>catalog;
 window.chromalieOpen=id=>{const p=catalog.pages.find(x=>x.id===id);if(p)openPage(p);};
 async function openPage(p,fromAddress=false){
  window.dispatchEvent(new CustomEvent('chromalie:open',{detail:p}));
- finishStroke();await persist();if(storageEnabled&&dirty){toast('This page could not be saved. Download your painting before switching pages.');return;}const mine=++epoch;current=p;dirty=false;addressFor(p,fromAddress);$('retry-save').hidden=true;undoStack=[];redoStack=[];selected.clear();regionReady=false;labels=null;updateHistory();
+ finishStroke();await persist();if(storageEnabled&&dirty){toast('This page could not be saved. Download your painting before switching pages.');return;}const mine=++epoch;current=p;dirty=false;addressFor(p,fromAddress);{const chosen=pagePalette(p);palettes.page=chosen.colours;pageTheme=chosen.name;if($('palette-select').value==='page')renderColours();}$('retry-save').hidden=true;undoStack=[];redoStack=[];selected.clear();regionReady=false;labels=null;updateHistory();
  $('storage-notice').hidden=true;$('home').hidden=true;$('studio').hidden=false;document.body.style.overflow='hidden';$('art-title').textContent=p.title;$('page-position').textContent=`Page ${p.number} · ${catalog.books.find(b=>b.id===p.book)?.title||''}`;const credit=$('page-credit');if(credit){credit.hidden=!p.credit;credit.textContent=p.credit?`Art: ${p.credit}`:'';if(p.creditUrl)credit.href=p.creditUrl;}$('save-state').textContent=storageEnabled?'Ready to colour':'Device saving is off. Download to keep.';$('loading').hidden=false;$('loading-text').textContent='Opening your page…';
  for(const c of [canvas,paint,ink,stroke,mask,clipped,selectionCanvas,eraserPreview,leftCanvas]){c.width=p.width;c.height=p.height;}progress=null;progressSeen=false;wasFinished=false;countable=null;$('progress-pill').hidden=true;hideLeft();
  // Automatic remains automatic for every collection. Freehand is only selected
  // by the visitor, never silently enabled for shaded drawings.
  zoom=1;panX=panY=0;fitPage();updateTools();
  try{
-  const img=new Image();img.src=p.image;await img.decode();if(mine!==epoch)return;ic.fillStyle='white';ic.fillRect(0,0,ink.width,ink.height);ic.drawImage(img,0,0);pc.clearRect(0,0,paint.width,paint.height);resetLayers();
+  const img=new Image();img.src=p.image;await img.decode();if(mine!==epoch)return;ic.fillStyle='white';ic.fillRect(0,0,ink.width,ink.height);ic.drawImage(img,0,0);{const im=ic.getImageData(0,0,ink.width,ink.height);if(whitenPaper(im.data,paperWhite(im.data)))ic.putImageData(im,0,0);}pc.clearRect(0,0,paint.width,paint.height);resetLayers();
   const entry=await dbGet('artwork',p.id);if(mine!==epoch)return;
   if(entry?.blob){if(Array.isArray(entry.layers)&&entry.layers.length>0&&entry.layers.length<=5){paintLayers=[];for(const blob of entry.layers){const bitmap=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=paint.width;c.height=paint.height;c.getContext('2d').drawImage(bitmap,0,0);bitmap.close();paintLayers.push({name:entry.layerMeta?.[paintLayers.length]?.name||'Layer '+(paintLayers.length+1),canvas:c,visible:entry.layerMeta?.[paintLayers.length]?.visible!==false,opacity:entry.layerMeta?.[paintLayers.length]?.opacity??1});}activeLayer=paintLayers.length-1;undoStack=[];redoStack=[];updateHistory();pc.drawImage(paintLayers[activeLayer].canvas,0,0);drawLayerControls();}else{const bitmap=await createImageBitmap(entry.blob);if(mine!==epoch){bitmap.close();return;}pc.drawImage(bitmap,0,0);bitmap.close();resetLayers();}$('save-state').textContent=storageEnabled?'Saved on this device':'Device saving is off. Download to keep.';}
   render();prepareRegions();$('exit-studio').focus({preventScroll:true});
@@ -752,10 +802,10 @@ function applyFinishing(c,w,h){
 // with a clean edge. This adds no detail the drawing does not have; a larger original is the only
 // thing that does. Shaded drawings are enlarged and left as they are, because the curve would darken
 // their shading. Paint is enlarged as it is.
-function inkAt(scale){
- const c=document.createElement('canvas');c.width=ink.width*scale;c.height=ink.height*scale;
- const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(ink,0,0,c.width,c.height);
- const sharpen=scale>1&&current?.style==='line';
+function inkAt(scale,source=ink,style=current?.style){
+ const c=document.createElement('canvas');c.width=source.width*scale;c.height=source.height*scale;
+ const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(source,0,0,c.width,c.height);
+ const sharpen=scale>1&&style==='line';
  if(sharpen){
   // Average each pixel with its four neighbours first (drawn at 1/2, 1/3, 1/4, 1/5 so all five weigh
   // the same). That turns the one-pixel steps of the original into a grey slope, which the curve
@@ -787,7 +837,7 @@ function brandedArtwork(scale=1){
 // The large picture can fail on a device short of memory; the page's own size always works.
 async function exportBlob(){try{return await blobOf(brandedArtwork(2));}catch(e){return blobOf(brandedArtwork(1));}}
 $('download').onclick=async()=>{const button=$('download');if(button.disabled)return;button.disabled=true;try{finishStroke();if(!current)throw Error('No page is open');const page=current;await persist();const blob=await exportBlob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${brand.slug}-${page.id}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast('Your artwork is ready to download.');window.dispatchEvent(new CustomEvent('chromalie:download',{detail:page}));}catch(error){toast('Could not prepare the download. Try again or save an editable project.');console.error('Artwork export failed',error);}finally{button.disabled=false;}};
-$('print').onclick=()=>{finishStroke();window.dispatchEvent(new CustomEvent('chromalie:print',{detail:current}));exportBlob().then(blob=>{const url=URL.createObjectURL(blob),im=document.createElement('img');im.className='print-art';im.src=url;document.body.append(im);im.onload=()=>{window.print();setTimeout(()=>{im.remove();URL.revokeObjectURL(url);},1000);};}).catch(()=>toast('Could not prepare the page for printing. Try Download.'));};
+$('print').onclick=()=>{finishStroke();window.dispatchEvent(new CustomEvent('chromalie:print',{detail:current}));exportBlob().then(printPicture).catch(()=>toast('Could not prepare the page for printing. Try Download.'));};
 // Sharing (share.js) asks for the page as it would download.
 window.chromalieArtwork=async()=>{if(!current)return null;finishStroke();const page=current,out=brandedArtwork();await persist();return {blob:await blobOf(out),page};};
 function downloadFile(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
@@ -858,7 +908,7 @@ $('confirm-clear-data').onclick=async()=>{
  finishStroke(false);clearTimeout(saveTimer);dirty=false;changed++;await saveChain.catch(()=>{});
  try{
   if(db)await new Promise((resolve,reject)=>{const t=db.transaction(['artwork','settings'],'readwrite');t.objectStore('artwork').clear();t.objectStore('settings').clear();t.oncomplete=resolve;t.onerror=()=>reject(t.error);});
-  saved.clear();customPalette=[];updateWorkCount();renderColours();if(current){pc.clearRect(0,0,paint.width,paint.height);undoStack=[];redoStack=[];clearSelection();updateHistory();render();$('save-state').textContent='Saved work cleared. The open page has been reset.';}else renderLibrary();$('clear-data-dialog').close();toast('Saved artwork and custom colours cleared on this device.');
+  saved.clear();customPalette=[];favourites.clear();updateFavouriteChip();updateWorkCount();renderColours();if(current){pc.clearRect(0,0,paint.width,paint.height);undoStack=[];redoStack=[];clearSelection();updateHistory();render();$('save-state').textContent='Saved work cleared. The open page has been reset.';}else renderLibrary();$('clear-data-dialog').close();toast('Saved artwork and custom colours cleared on this device.');
  }catch(error){toast('Saved work could not be cleared. Try your browser’s site data settings.');}
 };
 $('dismiss-storage').onclick=()=>{$('storage-notice').hidden=true;try{localStorage.setItem('chromalie-storage-notice','seen');}catch(e){}};
@@ -870,8 +920,12 @@ async function init(){
  try{const response=await fetch('catalog.json');if(!response.ok)throw Error('catalog');catalog=applyCollectionNames(await response.json());catalog.pages.sort((a,b)=>a.number-b.number||catalog.books.findIndex(p=>p.id===a.book)-catalog.books.findIndex(p=>p.id===b.book));
   updatePageCount();
   const cats=['All',...new Set(catalog.pages.map(p=>p.category))];for(const c of cats){const b=document.createElement('button');b.dataset.category=c;b.textContent=c;b.classList.toggle('active',c==='All');b.onclick=()=>{category=c;visible=24;document.querySelectorAll('[data-category]').forEach(btn=>btn.classList.toggle('active',btn===b));renderLibrary();};$('categories').append(b);}
+  {const b=document.createElement('button');b.dataset.category='Favourites';b.hidden=true;b.onclick=()=>{category='Favourites';visible=24;document.querySelectorAll('[data-category]').forEach(btn=>btn.classList.toggle('active',btn===b));renderLibrary();};$('categories').append(b);updateFavouriteChip();}
   for(const b of catalog.books){const o=document.createElement('option');o.value=b.id;o.textContent=`${b.title} · ${b.subject} (${b.count})`;$('book-filter').append(o);}renderLibrary();
   const addressed=catalog.pages.find(p=>p.id===pageHash());if(addressed){try{history.replaceState({chromaliePage:addressed.id,fromLibrary:false},'',location.hash);}catch(e){}openPage(addressed,true);}
  }catch(e){$('page-count').textContent='Library unavailable';$('page-grid').textContent='The library could not load. Please reload the page.';}
 }
 init();
+// Offline: sw.js keeps the studio and every page already opened, so they open again without a
+// connection. Nothing is fetched ahead of time.
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});

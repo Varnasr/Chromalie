@@ -47,6 +47,8 @@ jobs:
           node --check dist/count.js
           node --check dist/share.js
           node --check dist/keep.js
+          node --check dist/palettes.js
+          node --check dist/sw.js
       - name: Stamp asset addresses so phones load the new files
         if: env.CHROMALIE_ART_INDEX_URL != ''
         run: python3 scripts/stamp-assets.py dist

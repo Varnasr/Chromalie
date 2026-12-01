@@ -36,7 +36,7 @@ A commit is **not** a finished feature or a verified public release. Every devel
 
 ## Studio
 
-Solid and gradient fill; pencil, marker, paint, watercolour, pastel, airbrush and glitter brushes; freehand painting; per-stroke area clipping; multi-area selection; eraser; eyedropper; brush size and opacity; shade slider; six built-in palettes and a saved custom palette, colour harmony suggestions and recent colours; pinch zoom, pan, per-layer undo and redo, up to five editable layers with visibility, opacity, rename, reorder and delete controls; PNG download, editable project export and print.
+Solid and gradient fill; pencil, marker, paint, watercolour, pastel, airbrush and glitter brushes; freehand painting; per-stroke area clipping; multi-area selection; eraser; eyedropper; brush size and opacity; shade slider; six built-in palettes, a palette chosen for each page and a saved custom palette, colour harmony suggestions and recent colours; pinch zoom, pan, per-layer undo and redo, up to five editable layers with visibility, opacity, rename, reorder and delete controls; PNG download, editable project export and print.
 
 The brushes approximate traditional media using canvas stamps. They do not simulate physical pigment mixing or reproduce Pigment's native brush engine. Pressure input uses the browser's Pointer Events when the stylus reports it.
 
@@ -52,7 +52,16 @@ A protected Chromalie footer appears under every studio sheet and library thumbn
 
 ## Guidance
 
-Every page in `dist/catalog.json` carries a `name` (what the picture shows), `tags` (search words), `shapes` and `level`. The names and tags were written on 17 November 2026 by reading each picture, mostly at contact-sheet size, and are a first draft for the owner to correct: a wrong name is fixed by editing `catalog.json`. `scripts/count-shapes.mjs` writes `shapes` and `level` with the studio's own engine: a shape counts when it is not background and covers at least 40 pixels, and the levels are Simple (under 150), Medium (150 to 399), Detailed (400 to 899) and Intricate (900 or more). The studio uses the same rule for the count over the page ("12 of 474"), marks the empty shapes in pink on a tap, and opens a finish dialog when the last one is coloured. `butterflies-042` has grey paper, so the engine reads the whole page as outline and nothing on it can be filled; its artwork file needs cleaning.
+Every page in `dist/catalog.json` carries a `name` (what the picture shows), `tags` (search words), `shapes` and `level`. The names and tags were written on 17 November 2026 by reading each picture, mostly at contact-sheet size, and are a first draft for the owner to correct: a wrong name is fixed by editing `catalog.json`. `scripts/count-shapes.mjs` writes `shapes` and `level` with the studio's own engine: a shape counts when it is not background and covers at least 40 pixels, and the levels are Simple (under 150), Medium (150 to 399), Detailed (400 to 899) and Intricate (900 or more). The studio uses the same rule for the count over the page ("12 of 474"), marks the empty shapes in pink on a tap, and opens a finish dialog when the last one is coloured. 
+
+Added on 1 December 2026:
+
+- **Off-white paper.** `paperWhite()` and `whitenPaper()` in `dist/engine.js` find the paper's brightness and stretch it to white when a page opens. Thirteen butterfly pages have pale grey paper (commonest light value 231 to 247), and on `butterflies-042` nothing could be filled. The same correction runs in `scripts/count-shapes.mjs`.
+- **Fill is the starting tool**, and the starting palette is **This page**: `dist/palettes.js` picks sixteen colours by collection, or by the page's words for India and Festivals of India.
+- **Favourites** are page ids in the IndexedDB `settings` store under `favourites`. **Print** under a card prints the blank page at twice its pixels. **Surprise me** opens a random page from the pages in view.
+- **Shapes left**: with twelve or fewer left, the page zooms to them; a second tap on the count restores the whole page.
+- **Offline**: `dist/sw.js` fetches the studio from the network every time and falls back to its kept copy; artwork is served from the copy once fetched. Nothing is fetched ahead of time, so what works offline is the studio and the pages a device has opened. Do not stamp `sw.js`: its address must stay the same for a browser to update it.
+- **Link previews**: `scripts/build-share-pages.py` runs in the Netlify build and writes `dist/page/<id>.html` and a 1200 by 630 picture `dist/share/<id>.jpg` for every page. Both are build output and gitignored. The Share button gives out `https://chromalie.page/page/<id>`, which previews with the page's picture and sends a browser on to `#page/<id>`. Without Pillow the pages point at the thumbnail.
 
 An open page has the address `#page/<id>`. Opening from the library adds one history entry and moving between pages inside the studio replaces it, so Back is always one step to the library; a reload or a shared address opens the page directly.
 

@@ -1,7 +1,8 @@
 # Netlify is the production host for chromalie.page.
 # Keep the site static; artwork is restored and SHA-256 checked at build time.
 [build]
-  command = "python3 scripts/import-assets.py && python3 scripts/stamp-assets.py dist"
+  # Pillow draws the link-preview pictures. If it cannot be installed the share pages fall back to thumbnails.
+  command = "python3 scripts/import-assets.py && (python3 -m pip install --quiet pillow || true) && python3 scripts/build-share-pages.py && python3 scripts/stamp-assets.py dist"
   publish = "dist"
 
 [build.environment]

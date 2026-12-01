@@ -5,6 +5,8 @@
 import { count } from './count.js';
 
 const SITE = 'https://chromalie.page/';
+// A page's own address, the one that shows its picture when it is pasted into a chat.
+const link = page => (page?.id ? `${SITE}page/${page.id}` : SITE);
 const words = page => `I coloured ${page?.title ? `"${page.title}"` : 'this page'} on Chromalie, a free colouring studio by StoryWell Books.`;
 const toast = msg => {
   const t = document.getElementById('toast');
@@ -34,12 +36,12 @@ export async function sharePicture(blob, page, retry = false) {
     if (blob && navigator.canShare) {
       const file = new File([blob], name, { type });
       if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text: `${text} ${SITE}` });
+        await navigator.share({ files: [file], text: `${text} ${link(page)}` });
         return;
       }
     }
     if (navigator.share) {
-      await navigator.share({ title: 'Chromalie', text, url: SITE });
+      await navigator.share({ title: 'Chromalie', text, url: link(page) });
       toast('Download the page to send the picture as well.');
       return;
     }
@@ -50,7 +52,7 @@ export async function sharePicture(blob, page, retry = false) {
       return;
     }
   }
-  window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${SITE}`)}`, '_blank', 'noopener');
+  window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${link(page)}`)}`, '_blank', 'noopener');
   toast('Download the page to send the picture as well.');
 }
 
