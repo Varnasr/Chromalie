@@ -15,3 +15,7 @@ test-artifacts/
 /dist/pages/
 /dist/thumbs/
 /dist/hero.webp
+
+# Share pages and their preview pictures, written at build time by scripts/build-share-pages.py
+/dist/page/
+/dist/share/

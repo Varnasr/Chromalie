@@ -296,8 +296,8 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   await page.keyboard.press('Escape');
   await page.locator('.m-chip-btn[data-pop="shade"]:visible').click();
   const paletteButtons=page.locator(w < 700 ? '.m-pop-shade [data-palette]' : '.palette-switcher [data-palette]');
-  if(await paletteButtons.count()!==7)fail(tag,'Colour strip does not contain seven palette choices');
-  else ok('all seven palettes are visible in the Colour strip');
+  if(await paletteButtons.count()!==8)fail(tag,'Colour strip does not contain eight palette choices');
+  else ok('all eight palettes, This page first, are visible in the Colour strip');
   await page.locator(w < 700 ? '.m-pop-shade [data-palette="bright"]' : '.palette-switcher [data-palette="bright"]').click();
   if(await page.locator('#palette-select').inputValue()!=='bright'||await page.locator('#swatches .swatch').count()!==18)
     fail(tag,'Bright palette did not display its eighteen swatches');
@@ -424,10 +424,10 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   };
   await shareCase('with no share menu opens WhatsApp with the link',
     () => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); },
-    g => g.opened.length === 1 && g.opened[0].startsWith('https://wa.me/?text=') && decodeURIComponent(g.opened[0]).includes('https://chromalie.page/'));
+    g => g.opened.length === 1 && g.opened[0].startsWith('https://wa.me/?text=') && /https:\/\/chromalie\.page\/page\/[a-z0-9-]+/.test(decodeURIComponent(g.opened[0])));
   await shareCase('text-only when files cannot be shared',
     () => { window.__shared = null; Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); Object.defineProperty(navigator, 'share', { value: async d => { window.__shared = { files: !!d.files, url: d.url }; }, configurable: true }); },
-    g => g.opened.length === 0 && g.shared && g.shared.files === false && g.shared.url === 'https://chromalie.page/');
+    g => g.opened.length === 0 && g.shared && g.shared.files === false && /^https:\/\/chromalie\.page\/page\/[a-z0-9-]+$/.test(g.shared.url));
   await shareCase('with a picture when the browser allows it',
     () => { window.__shared = null; Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true }); Object.defineProperty(navigator, 'share', { value: async d => { window.__shared = { files: d.files?.length === 1 && d.files[0].type === 'image/png' }; }, configurable: true }); },
     g => g.opened.length === 0 && g.shared && g.shared.files === true);
@@ -640,6 +640,8 @@ for (const [w, h] of [[1280, 900], [390, 844]]) {
   await page.locator('.page-card').nth(1).click();
   await loaded(page);
   await page.waitForTimeout(1500);
+  // The studio opens on Fill; these checks are about brush strokes, so choose the brush first.
+  await page.evaluate(() => document.querySelector('.mode-tabs [data-mode="auto"]').click());
   if (await page.locator('.m-rail-toggle').isVisible()) await page.locator('.m-rail-toggle').click();
   const chip = page.locator('.m-lines');
   const read = async () => ({ label: (await chip.locator('.m-chip-label').textContent()).trim(), state: (await chip.locator('.m-state').textContent()).trim(), pressed: await chip.getAttribute('aria-pressed') });
@@ -701,6 +703,30 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   const count = async q => { await page.fill('#search', q); await page.waitForTimeout(150); return parseInt(await page.textContent('#result-count'), 10); };
   for (const q of ['diya', 'elephant', 'rocket', 'owl', 'lamp diwali']) { const n = await count(q); if (n > 0) ok(`searching "${q}" finds ${n} pages`); else fail(tag, `searching "${q}" finds nothing`); }
   if (await count('diya rocket') === 0) ok('two words that share no page find nothing'); else fail(tag, '"diya rocket" should find nothing: every word must match');
+  // The studio opens on Fill, with the palette chosen for the page.
+  // Favourites, Surprise me and Print blank, from the library.
+  await count('');
+  if (await page.locator('[data-category="Favourites"]').isVisible()) fail(tag, 'the Favourites chip shows before any page is a favourite'); else ok('no Favourites chip until there is a favourite');
+  await page.locator('.page-fav').first().click(); await page.waitForTimeout(200);
+  const chipText = await page.locator('[data-category="Favourites"]').innerText().catch(() => '');
+  if (chipText === 'Favourites (1)' && await page.locator('.page-fav').first().getAttribute('aria-pressed') === 'true') ok('a heart adds a favourite and shows the Favourites chip'); else fail(tag, `favourite not added: chip "${chipText}"`);
+  await page.locator('[data-category="Favourites"]').click(); await page.waitForTimeout(200);
+  if (await page.locator('.page-card').count() === 1) ok('the Favourites chip lists only favourites'); else fail(tag, `Favourites lists ${await page.locator('.page-card').count()} pages`);
+  await page.reload({ waitUntil: 'networkidle' });
+  if (await page.locator('[data-category="Favourites"]').innerText().catch(() => '') === 'Favourites (1)') ok('favourites are kept after a reload'); else fail(tag, 'the favourite was lost on reload');
+  await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+  await page.locator('.page-blank').first().click();
+  await page.waitForFunction(() => window.__printed === 1, null, { timeout: 15000 }).then(() => ok('Print blank sends the uncoloured page to the printer'), () => fail(tag, 'Print blank did not print'));
+  const printArt = await page.evaluate(() => { const im = document.querySelector('img.print-art'); return im ? [im.naturalWidth, im.naturalHeight] : null; });
+  if (printArt && printArt[0] >= 2000) ok(`the blank page prints at ${printArt[0]} pixels wide`); else fail(tag, `the blank print picture is ${JSON.stringify(printArt)}`);
+  await audit(page, `${tag} library with card tools`);
+  await checkVisibleControlsFit(page, `${tag} library with card tools`);
+  await page.click('#surprise'); await loaded(page);
+  if (await page.locator('#canvas').isVisible() && /#page\//.test(page.url())) ok('Surprise me opens a page'); else fail(tag, 'Surprise me opened nothing');
+  const start = await page.evaluate(() => ({ fill: document.querySelector('.mode-tabs [data-mode="fill"]').classList.contains('active'), palette: document.getElementById('palette-select').value, swatches: document.querySelectorAll('#swatches .swatch').length }));
+  if (start.fill) ok('the studio opens on Fill'); else fail(tag, 'the studio did not open on Fill');
+  if (start.palette === 'page' && start.swatches >= 14) ok(`the studio opens on the page's own palette (${start.swatches} colours)`); else fail(tag, `starting palette is ${JSON.stringify(start)}`);
+  await page.click('#exit-studio'); await page.waitForTimeout(600);
   await count('diya');
   const cardTitle = (await page.locator('.page-card h3').first().innerText()).trim();
   if (/·\s*\d+$/.test(cardTitle)) fail(tag, `a page card is still titled by its number: ${cardTitle}`); else ok(`a page card is titled by what it shows: ${cardTitle}`);
@@ -733,12 +759,13 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   await checkVisibleControlsFit(page, `${tag} studio with progress`);
   // One point inside every countable shape, from the studio's own engine.
   const points = await page.evaluate(async () => {
-    const { segmentRegions, isBackgroundArea } = await import('./engine.js');
+    const { segmentRegions, isBackgroundArea, paperWhite, whitenPaper } = await import('./engine.js');
     const p = window.chromalieCatalog().pages.find(x => x.id === 'space-012');
     const img = new Image(); img.src = p.image; await img.decode();
     const c = document.createElement('canvas'); c.width = p.width; c.height = p.height;
     const g = c.getContext('2d'); g.fillStyle = 'white'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
-    const r = segmentRegions(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, true, 2), inside = new Map();
+    const data = g.getImageData(0, 0, c.width, c.height).data; whitenPaper(data, paperWhite(data));
+    const r = segmentRegions(data, c.width, c.height, true, 2), inside = new Map();
     // The pixel of each shape whose whole neighbourhood is the same shape, so the tap cannot miss.
     for (let y = 6; y < c.height - 6; y += 2) for (let x = 6; x < c.width - 6; x += 2) {
       const id = r.labels[y * c.width + x];
@@ -750,7 +777,16 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   });
   await page.locator('button[data-m="fill"]:visible').first().click();
   const pageBox = await page.locator('#canvas').boundingBox();
-  for (const [fx, fy] of points) await page.mouse.click(pageBox.x + pageBox.width * fx, pageBox.y + pageBox.height * fy);
+  for (const [fx, fy] of points.slice(3)) await page.mouse.click(pageBox.x + pageBox.width * fx, pageBox.y + pageBox.height * fy);
+  // A few shapes left: a tap on the count moves the page to them, and a second tap brings the whole page back.
+  await page.waitForTimeout(900);
+  const zoomOf = () => page.evaluate(() => new DOMMatrix(getComputedStyle(document.getElementById('canvas-wrap')).transform).a);
+  await page.click('#progress-pill'); await page.waitForTimeout(300);
+  const near = await zoomOf();
+  if (near > 1.01 && await page.locator('#left-overlay').isVisible()) ok(`with three shapes left the page zooms to them (${near.toFixed(2)}x)`); else fail(tag, `the page did not zoom to the shapes left: ${near}`);
+  await page.click('#progress-pill'); await page.waitForTimeout(300);
+  if (Math.abs(await zoomOf() - 1) < .01) ok('a second tap shows the whole page again'); else fail(tag, 'the second tap did not restore the whole page');
+  for (const [fx, fy] of points.slice(0, 3)) await page.mouse.click(pageBox.x + pageBox.width * fx, pageBox.y + pageBox.height * fy);
   const finished = await page.locator('#finish-dialog[open]').waitFor({ state: 'visible', timeout: 6000 }).then(() => true, () => false);
   if (finished) ok('colouring the last shape opens the finish dialog'); else fail(tag, `the finish dialog did not open; the pill says "${await page.locator('#progress-pill').innerText().catch(() => '')}"`);
   if (finished) {
@@ -777,6 +813,32 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   await audit(page, `${tag} my work`);
   await capture(page, `${tag.replace(/ /g, '-')}-my-work`);
   if (errors.length) for (const e of errors) fail(tag, `browser error: ${e}`); else ok('no script errors');
+  await ctx.close();
+}
+
+// Offline: after one visit with a connection, the library and a page already opened load without one.
+{
+  const tag = 'offline';
+  console.log(`\n${tag}`);
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('chromalie-storage-notice', 'seen'); localStorage.setItem('chromalie-tour', 'done'); } catch (e) {} });
+  const page = await ctx.newPage();
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  // The first load happened before the worker took control; load again so its files pass through it.
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.goto(base + '#page/space-012', { waitUntil: 'networkidle' }); await page.reload({ waitUntil: 'networkidle' }); await loaded(page);
+  await page.waitForTimeout(800);
+  await ctx.setOffline(true);
+  const reloaded = await page.reload({ waitUntil: 'load' }).then(() => true, () => false);
+  if (!reloaded) fail(tag, 'the site did not load without a connection');
+  else {
+    await loaded(page).catch(() => {});
+    if (await page.locator('#canvas').isVisible() && await page.locator('#art-title').innerText() !== '') ok('an opened page reopens without a connection'); else fail(tag, 'the opened page did not reopen offline');
+    await page.click('#exit-studio'); await page.waitForTimeout(600);
+    if (await page.locator('.page-card').count() > 0) ok('the library lists its pages without a connection'); else fail(tag, 'the library is empty offline');
+  }
+  await ctx.setOffline(false);
   await ctx.close();
 }
 

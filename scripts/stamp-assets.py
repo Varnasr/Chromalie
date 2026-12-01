@@ -30,7 +30,7 @@ def rewrite(name, names):
 
 # Leaves, then the modules that import them, then the pages.
 rewrite('regions-worker.js', ['engine.js'])
-rewrite('app.js', ['engine.js', 'brand.js', 'regions-worker.js', 'catalog.json'])
+rewrite('app.js', ['engine.js', 'brand.js', 'palettes.js', 'regions-worker.js', 'catalog.json'])
 # A module imported under two addresses runs twice, so count.js must have the
 # same address in the page and in every module that imports it.
 rewrite('share.js', ['count.js'])

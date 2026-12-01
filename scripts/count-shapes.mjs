@@ -8,8 +8,8 @@
 //
 // Levels: Simple under 150 shapes, Medium 150 to 399, Detailed 400 to 899, Intricate 900 or more.
 // A page with fewer than 10 shapes keeps the level it had: the engine could not separate its
-// shapes (butterflies-042 has grey paper, so every pixel reads as outline), which says nothing
-// about how hard the drawing is.
+// shapes, which says nothing about how hard the drawing is. Off-white paper is corrected first, as
+// the studio does (paperWhite and whitenPaper in dist/engine.js).
 //
 // Needs the artwork in dist/pages (see CONTRIBUTING.md) and playwright-core with Chromium:
 //   PLAYWRIGHT_CORE=... CHROME=... node scripts/count-shapes.mjs          writes the catalogue
@@ -44,12 +44,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let changed = 0;
   for (const p of catalog.pages) {
     const shapes = await page.evaluate(async ({ p, min }) => {
-      const { segmentRegions, isBackgroundArea } = await import('/engine.js');
+      const { segmentRegions, isBackgroundArea, paperWhite, whitenPaper } = await import('/engine.js');
       const img = new Image(); img.src = '/' + p.image; await img.decode();
       const c = document.createElement('canvas'); c.width = p.width; c.height = p.height;
       const g = c.getContext('2d', { willReadFrequently: true });
       g.fillStyle = 'white'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
-      const r = segmentRegions(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, true, 2);
+      const data = g.getImageData(0, 0, c.width, c.height).data; whitenPaper(data, paperWhite(data));
+      const r = segmentRegions(data, c.width, c.height, true, 2);
       let n = 0;
       for (let id = 1; id <= r.count; id++) if (r.areas[id] >= min && !isBackgroundArea(id, r.areas, r.edge, c.width * c.height)) n++;
       return n;

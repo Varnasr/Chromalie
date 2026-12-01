@@ -223,7 +223,7 @@ const hint = document.createElement('div');
 hint.className = 'guide-hint';
 hint.setAttribute('role', 'note');
 hint.hidden = true;
-hint.innerHTML = '<p>Pick a colour and paint. <strong>Fill</strong> colours a whole shape in one tap.</p>' +
+hint.innerHTML = '<p>Pick a colour, then tap a shape to fill it. <strong>Brush</strong> paints freely.</p>' +
   '<span><button type="button" class="guide-hint-tour">Show me around</button>' +
   '<button type="button" class="guide-hint-close" aria-label="Close this tip">Got it</button></span>';
 document.querySelector('.canvas-area').append(hint);

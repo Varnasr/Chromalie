@@ -1,6 +1,6 @@
 # Chromalie development roadmap
 
-Updated 17 November 2026. Production hosting: **Netlify**, source and CI: **GitHub**.
+Updated 1 December 2026. Production hosting: **Netlify**, source and CI: **GitHub**.
 
 A feature is **implemented** when its code is on `main`; it is **verified** only when automated checks and relevant real-device checks have passed. A successful Netlify deploy alone does not prove the feature works.
 
@@ -11,6 +11,7 @@ A feature is **implemented** when its code is on `main`; it is **verified** only
 - An address for every open page, so Back returns to the library and a reload reopens the page.
 - A count of shapes coloured, a way to see the ones left, and a finish dialog; finished pages are marked in My work.
 - Downloads and prints at twice the page's pixels with smoothed outlines.
+- Fill as the starting tool, a palette chosen for each page, favourites, printing a blank page from the library, Surprise me, zoom to the last shapes left, offline for the studio and opened pages, and link previews with the page's picture.
 - Region-aware fill and brushes, freehand mode, eraser, adjustable size and opacity, zoom and pan.
 - Six built-in colour palettes, editable custom palette, native colour picker, recent session colours and harmony suggestions.
 - Up to five paint layers: select, show/hide, opacity, rename, reorder and delete. Each layer has a separate session undo/redo history.
@@ -31,12 +32,14 @@ A feature is **implemented** when its code is on `main`; it is **verified** only
 
 8. The 17 November 2026 changes were tested in headless Chromium at 390x844 and 1280x900 only. Not checked: a real phone's Back gesture, the double-size download on a phone short of memory (it falls back to the page's own size), and a printed sheet.
 9. Read the 688 page names against the pictures. They were written mostly from contact sheets; the report on the pull request lists the least certain ones.
-10. `butterflies-042` cannot be filled: its paper is grey and the engine reads all of it as outline. The artwork file needs cleaning and its checksum updating.
+10. Fixed 1 December 2026: off-white paper is corrected when a page opens, so `butterflies-042` and twelve other butterfly pages separate into shapes. Their thumbnails in the library still show the grey paper.
+11. The 1 December 2026 changes (Fill as the starting tool, the page palette, favourites, print blank, Surprise me, zoom to the shapes left, offline, link previews) were tested in headless Chromium only. Not checked: offline on a real phone, a link preview in WhatsApp itself, the blank print on paper.
+12. The browser test does not run in GitHub Actions: `CHROMALIE_ART_INDEX_URL` is not set as a repository secret there, so the artwork steps are skipped on every run, on `main` as well as on pull requests. Netlify has the value. Until it is added to GitHub, the browser test runs only where someone runs it by hand.
 
 ## Deliberately deferred
 
 - Cross-device accounts, cloud sync, subscriptions and public galleries.
 - Full physical-pigment simulation, replay, layer-stack undo and persistent undo history.
-- Guaranteed offline mode.
+- Offline for pages a device has never opened (the studio and pages already opened do work offline).
 
 Prioritise reliability and accessibility before expanding the feature set. Do not describe the above verification tasks as complete without evidence.

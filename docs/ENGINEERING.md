@@ -30,6 +30,8 @@ Built-in palettes and the custom palette are rendered by `renderColours()` in `d
 
 `measureProgress()` reads the merged paint once, 450 ms after the last change, and counts a shape as coloured when half of it carries paint. `persist()` stores `finished` with the saved page. Page addresses are `#page/<id>`: `addressFor()` pushes one history entry from the library and replaces it inside the studio, `popstate` opens or closes the studio, and `leaveStudio()` is the Library button. Call `leaveStudio()` or `closeStudio()`, never hide the studio directly, or the address and the screen disagree.
 
+Every page's artwork passes through `whitenPaper()` before it is segmented or printed (in `openPage()`, `printBlank()` and `count-shapes.mjs`); a new path that reads artwork must do the same or it will see grey paper as outline. `dist/sw.js` is network-first for the site's own files and cache-first for artwork; see its header. `scripts/build-share-pages.py` writes the share pages and preview pictures at build time.
+
 Exports go through `brandedArtwork(scale)`; `exportBlob()` tries scale 2 and falls back to 1.
 
 ## Netlify deployment

@@ -780,3 +780,20 @@ img,svg,video,canvas{max-width:100%}
 @media(max-width:650px) and (min-height:760px) and (orientation:portrait){
  .m-quick .m-swatches{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(2,36px);grid-auto-columns:36px;gap:8px 9px;max-height:none!important;justify-content:start;padding:6px 2px 8px}
 }
+
+/* ---- 1 December 2026: favourites, print blank, surprise me, this page's palette ---- */
+.page-cell{min-width:0;display:flex;flex-direction:column}
+.page-cell .page-card{width:100%}
+.page-cell:nth-child(4n+2) .page-preview{background:#e7e9e0}
+.page-cell:nth-child(4n+3) .page-preview{background:#eee3e1}
+.page-cell:nth-child(4n+4) .page-preview{background:#e6e7ed}
+.page-tools{display:flex;gap:14px;margin-top:4px}
+.page-tools button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 2px;font-size:13px;color:var(--muted)}
+.page-tools button:hover,.page-tools button:focus-visible{color:var(--ink)}
+.page-tools svg{width:18px;height:18px;flex:none}
+.page-fav[aria-pressed="true"]{color:#b0413e}
+.surprise{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:7px;font-size:14px;color:var(--ink);background:var(--paper);white-space:nowrap}
+.surprise:hover{border-color:var(--ink)}
+#library.is-work .surprise{display:none}
+.filters button[hidden]{display:none}
+@media print{.page-tools,.surprise{display:none!important}}
