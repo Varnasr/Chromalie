@@ -12,8 +12,20 @@ __pycache__/
 test-artifacts/
 
 # Third-party artwork lives in private storage and is fetched at build time
-/dist/pages/
-/dist/thumbs/
+/dist/pages/*
+/dist/thumbs/*
+# Five simple pages made for Chromalie on 1 December 2026 and approved by the owner. They are
+# StoryWell's own art, not third-party material, so they are kept here (see README.md).
+!/dist/pages/festivals-023.webp
+!/dist/pages/festivals-024.webp
+!/dist/pages/festivals-025.webp
+!/dist/pages/india-047.webp
+!/dist/pages/india-048.webp
+!/dist/thumbs/festivals-023.webp
+!/dist/thumbs/festivals-024.webp
+!/dist/thumbs/festivals-025.webp
+!/dist/thumbs/india-047.webp
+!/dist/thumbs/india-048.webp
 /dist/hero.webp
 
 # Share pages and their preview pictures, written at build time by scripts/build-share-pages.py

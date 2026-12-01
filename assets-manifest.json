@@ -6884,6 +6884,56 @@
       "path": "dist/thumbs/festivals-022.webp",
       "bytes": 40770,
       "sha256": "4f3aa633d77317b867eb11ff53766be940c642bf3823040988c3ca10daa7e421"
+    },
+    {
+      "path": "dist/pages/festivals-023.webp",
+      "bytes": 76278,
+      "sha256": "9e5e6001d37c55971c4be203fcde079c3b502c4a7a18c305b6ccd86815b69e0a"
+    },
+    {
+      "path": "dist/thumbs/festivals-023.webp",
+      "bytes": 21586,
+      "sha256": "d343edcb94faca64c070cb740accf64d64a303325ba4ca054356f0ddca6fdd82"
+    },
+    {
+      "path": "dist/pages/festivals-024.webp",
+      "bytes": 78988,
+      "sha256": "76eb41060fe82095612de75a983f9168cd040b31755ddd4591f0552eadc10dbb"
+    },
+    {
+      "path": "dist/thumbs/festivals-024.webp",
+      "bytes": 22412,
+      "sha256": "6ae2f299d09c8c2a244dba631a9c5aa0c6a157aea080efbe4dcdf68483828b7d"
+    },
+    {
+      "path": "dist/pages/festivals-025.webp",
+      "bytes": 80946,
+      "sha256": "58d5e3b2a1e279903fbcd1c233ea98f0aa493e4e1cbe2b19b39a5415e804eb5f"
+    },
+    {
+      "path": "dist/thumbs/festivals-025.webp",
+      "bytes": 20496,
+      "sha256": "48bf85d830af861916fd7a0aff39c81792b629a2866de3c9d23561c320de54d2"
+    },
+    {
+      "path": "dist/pages/india-047.webp",
+      "bytes": 100806,
+      "sha256": "54ccf4c67ee4ee13799f905311297c58a6f52930e8fa1bd004243bf3600571f2"
+    },
+    {
+      "path": "dist/thumbs/india-047.webp",
+      "bytes": 27718,
+      "sha256": "0caa42c4a98fe276b06c74562fc50fcde2841cba683bd0ec40e8480cc6b2412a"
+    },
+    {
+      "path": "dist/pages/india-048.webp",
+      "bytes": 75092,
+      "sha256": "7ea94345f6d02f71fcbe3cb6bc12e5ca32341263b5cfd1862d646824d59f6ceb"
+    },
+    {
+      "path": "dist/thumbs/india-048.webp",
+      "bytes": 17538,
+      "sha256": "d2e412a02af7042a5f174e7c8ecd2b4091063066190c297b76dcb7539e8b5832"
     }
   ]
 }

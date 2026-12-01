@@ -14,12 +14,16 @@ test('Every page and thumbnail is in assets-manifest.json and, where the artwork
  // that cannot read secrets, none of it is on disk and this test checks the manifest alone.
  // With the secret set, or with any artwork on disk, every file must exist and match.
  const paths=catalog.pages.flatMap(p=>[p.image,p.thumb]).map(rel=>'dist/'+rel);
- const artwork=Boolean(process.env.CHROMALIE_ART_INDEX_URL)||paths.some(path=>existsSync(new URL('../'+path,import.meta.url)));
- if(!artwork)t.diagnostic('No artwork on disk and CHROMALIE_ART_INDEX_URL is not set: file existence and checksums not checked. import-assets.py checks them wherever the artwork is fetched.');
+ // A few pages are StoryWell's own and are committed (README.md), so some artwork is always on
+ // disk. The artwork counts as fetched when the secret is set or when most of it is present; a
+ // file that is on disk is checked against its checksum either way.
+ const present=paths.filter(path=>existsSync(new URL('../'+path,import.meta.url)));
+ const artwork=Boolean(process.env.CHROMALIE_ART_INDEX_URL)||present.length>paths.length/2;
+ if(!artwork)t.diagnostic(`The private artwork is not on disk and CHROMALIE_ART_INDEX_URL is not set: ${present.length} committed files checked, the rest not. import-assets.py checks them wherever the artwork is fetched.`);
  for(const path of paths){
   const entry=sums.get(path);assert.ok(entry,'not in manifest: '+path);
-  if(!artwork)continue;
-  const file=new URL('../'+path,import.meta.url);assert.ok(existsSync(file),'missing: '+path);
+  const file=new URL('../'+path,import.meta.url);
+  if(!existsSync(file)){assert.ok(!artwork,'missing: '+path);continue;}
   const data=readFileSync(file);assert.equal(data.length,entry.bytes,path);assert.equal(createHash('sha256').update(data).digest('hex'),entry.sha256,path);
  }
 });

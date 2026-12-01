@@ -17,7 +17,7 @@ A feature is **implemented** when its code is on `main`; it is **verified** only
 - Up to five paint layers: select, show/hide, opacity, rename, reorder and delete. Each layer has a separate session undo/redo history.
 - Local IndexedDB saves, save failure notices, editable project JSON v2 export/import (with v1 import compatibility), PNG export, printing, journal and device sharing.
 - Responsive mobile controls, About, Help and legal pages.
-- Ten collections, 688 pages. Festivals of India (22 pages, 20 October 2026) is the densest: up to about 3,300 regions a page. Segmenting it takes about 95 ms on a desktop, the same as the butterflies, so no page is slower to open than an existing one.
+- Ten collections, 693 pages, five of them simple pages added on 1 December 2026 (see README.md). Festivals of India (22 pages, 20 October 2026) is the densest: up to about 3,300 regions a page. Segmenting it takes about 95 ms on a desktop, the same as the butterflies, so no page is slower to open than an existing one.
 - Netlify build configuration and GitHub Actions checks.
 
 ## Verification and refinement outstanding
@@ -31,7 +31,7 @@ A feature is **implemented** when its code is on `main`; it is **verified** only
 7. Check real-device printing, sharing, stylus pressure, touch gestures and storage recovery. Covered by the owner's 20 October 2026 test only so far as item 3 says.
 
 8. The 17 November 2026 changes were tested in headless Chromium at 390x844 and 1280x900 only. Not checked: a real phone's Back gesture, the double-size download on a phone short of memory (it falls back to the page's own size), and a printed sheet.
-9. Read the 688 page names against the pictures. They were written mostly from contact sheets; the report on the pull request lists the least certain ones.
+9. Read the page names against the pictures (688 of the 693 were drafted on 17 November 2026). They were written mostly from contact sheets; the report on the pull request lists the least certain ones.
 10. Fixed 1 December 2026: off-white paper is corrected when a page opens, so `butterflies-042` and twelve other butterfly pages separate into shapes. Their thumbnails in the library still show the grey paper.
 11. The 1 December 2026 changes (Fill as the starting tool, the page palette, favourites, print blank, Surprise me, zoom to the shapes left, offline, link previews) were tested in headless Chromium only. Not checked: offline on a real phone, a link preview in WhatsApp itself, the blank print on paper.
 12. The browser test does not run in GitHub Actions: `CHROMALIE_ART_INDEX_URL` is not set as a repository secret there, so the artwork steps are skipped on every run, on `main` as well as on pull requests. Netlify has the value. Until it is added to GitHub, the browser test runs only where someone runs it by hand.
