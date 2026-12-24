@@ -1,5 +1,5 @@
 import {regionAt,regionNear,hexToRgb,shadeColour,blendPixel,isBackgroundArea,maskPixels,stabilisePoint,paperWhite,whitenPaper} from './engine.js';
-import {brand,applyCollectionNames,footerHeight,drawBrandFooter,matchesSearch,MIN_SHAPE_PIXELS} from './brand.js';
+import {seasonalBook,brand,applyCollectionNames,footerHeight,drawBrandFooter,matchesSearch,MIN_SHAPE_PIXELS} from './brand.js';
 import {pagePalette} from './palettes.js';
 const $=id=>document.getElementById(id), icon=name=>`<svg><use href="#i-${name}"/></svg>`;
 const palettes={
@@ -104,10 +104,14 @@ function renderLibrary(){
  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
  const q=$('search').value.toLowerCase().trim(),book=$('book-filter').value,level=$('detail-filter').value;
  filtered=catalog.pages.filter(p=>(category==='All'||(category==='Favourites'?favourites.has(p.id):p.category===category))&&(book==='all'||p.book===book)&&(level==='all'||p.level===level)&&(!q||matchesSearch(p,q))&&(view!=='work'||saved.has(p.id)));
- if(view==='work')filtered.sort((a,b)=>saved.get(b.id).updated-saved.get(a.id).updated);
+ // My work has two shelves, pages in progress and then finished ones, each with the latest first.
+ if(view==='work')filtered.sort((a,b)=>(!!saved.get(a.id).finished-!!saved.get(b.id).finished)||saved.get(b.id).updated-saved.get(a.id).updated);
+ else{const season=seasonalBook();if(season)filtered.sort((a,b)=>(b.book===season)-(a.book===season));}
+ const doneCount=view==='work'?filtered.filter(p=>saved.get(p.id).finished).length:0;let shelf='';
  $('result-count').textContent=`${filtered.length} ${filtered.length===1?'page':'pages'}`;
  $('page-grid').replaceChildren();
  for(const p of filtered.slice(0,visible)){
+  if(doneCount){const name=saved.get(p.id).finished?'Finished':'Still colouring';if(name!==shelf){shelf=name;const h=document.createElement('h3');h.className='shelf-title';h.textContent=`${name} (${name==='Finished'?doneCount:filtered.length-doneCount})`;$('page-grid').append(h);}}
   const cell=document.createElement('div');cell.className='page-cell';
   const b=document.createElement('button');b.className='page-card';b.setAttribute('aria-label',`Colour ${p.title}`);
   const item=saved.get(p.id);let thumb=p.thumb;
@@ -677,7 +681,7 @@ function showLeft(){
  zoomedToLeft=near&&bx1>bx0;if(zoomedToLeft)zoomTo(bx0,by0,bx1,by1);
  toast(`${m.left.length} ${m.left.length===1?'shape is':'shapes are'} left, marked in pink.${zoomedToLeft?' Tap the count again to see the whole page.':''}`);
 }
-function openFinish(){if(!current||$('finish-dialog').open)return;$('finish-text').textContent=`You coloured all ${progress?.total||''} shapes of ${current.title}. It is saved in My work.`.replace('all  shapes','every shape');$('finish-dialog').showModal();}
+function openFinish(){if(!current||$('finish-dialog').open)return;$('finish-text').textContent=`You coloured all ${progress?.total||''} shapes of ${current.title}. It is on the Finished shelf in My work.`.replace('all  shapes','every shape');$('finish-dialog').showModal();}
 $('progress-pill').onclick=showLeft;
 $('finish-keep').onclick=()=>$('finish-dialog').close();
 $('finish-download').onclick=()=>{$('finish-dialog').close();$('download').click();};
@@ -919,7 +923,7 @@ async function init(){
  try{$('storage-notice').hidden=localStorage.getItem('chromalie-storage-notice')==='seen';}catch(e){$('storage-notice').hidden=false;}if(location.hash==='#storage')openStorage();
  try{const response=await fetch('catalog.json');if(!response.ok)throw Error('catalog');catalog=applyCollectionNames(await response.json());catalog.pages.sort((a,b)=>a.number-b.number||catalog.books.findIndex(p=>p.id===a.book)-catalog.books.findIndex(p=>p.id===b.book));
   updatePageCount();
-  const cats=['All',...new Set(catalog.pages.map(p=>p.category))];for(const c of cats){const b=document.createElement('button');b.dataset.category=c;b.textContent=c;b.classList.toggle('active',c==='All');b.onclick=()=>{category=c;visible=24;document.querySelectorAll('[data-category]').forEach(btn=>btn.classList.toggle('active',btn===b));renderLibrary();};$('categories').append(b);}
+  const cats=['All',...new Set([...catalog.pages.filter(p=>p.book===seasonalBook()),...catalog.pages].map(p=>p.category))];for(const c of cats){const b=document.createElement('button');b.dataset.category=c;b.textContent=c;b.classList.toggle('active',c==='All');b.onclick=()=>{category=c;visible=24;document.querySelectorAll('[data-category]').forEach(btn=>btn.classList.toggle('active',btn===b));renderLibrary();};$('categories').append(b);}
   {const b=document.createElement('button');b.dataset.category='Favourites';b.hidden=true;b.onclick=()=>{category='Favourites';visible=24;document.querySelectorAll('[data-category]').forEach(btn=>btn.classList.toggle('active',btn===b));renderLibrary();};$('categories').append(b);updateFavouriteChip();}
   for(const b of catalog.books){const o=document.createElement('option');o.value=b.id;o.textContent=`${b.title} · ${b.subject} (${b.count})`;$('book-filter').append(o);}renderLibrary();
   const addressed=catalog.pages.find(p=>p.id===pageHash());if(addressed){try{history.replaceState({chromaliePage:addressed.id,fromLibrary:false},'',location.hash);}catch(e){}openPage(addressed,true);}

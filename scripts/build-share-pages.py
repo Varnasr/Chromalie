@@ -22,7 +22,8 @@ DIST = ROOT / 'dist'
 HOST = 'https://chromalie.page'
 NAMES = {'flowers': 'Petal stories', 'owls': 'Keepers of the night', 'geometric': 'The pattern atelier',
          'butterflies': 'On gossamer wings', 'space': 'Starlight wanderers', 'cars': 'Sunday drives',
-         'dragons': 'Here be dragons', 'cats': 'Velvet paws', 'india': 'Around India', 'festivals': 'Festivals of India'}
+         'dragons': 'Here be dragons', 'cats': 'Velvet paws', 'india': 'Around India', 'festivals': 'Festivals of India',
+         'holidays': 'Christmas and New Year'}
 
 try:
     from PIL import Image
