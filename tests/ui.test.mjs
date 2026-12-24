@@ -809,6 +809,24 @@ for (const [w, h] of [[390, 844], [1280, 900]]) {
   if (await page.locator('#categories').isHidden() && await page.locator('#detail-filter').isHidden()) ok('My work hides the library filters'); else fail(tag, 'My work still shows the library filters');
   const chips = await page.locator('.saved-chip').allInnerTexts();
   if (finished && !chips.includes('Finished')) fail(tag, `the finished page is not marked Finished: ${chips.join(', ')}`); else if (finished) ok('the finished page is marked Finished');
+  if (finished) {
+    // Two shelves: open a second page, colour a little, and it goes above the finished one under its own heading.
+    await page.locator('[data-view="library"]').first().click(); await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = '#page/owls-051'; });
+    await page.waitForSelector('.canvas-loading', { state: 'hidden', timeout: 30000 }); await page.waitForTimeout(800);
+    const box = await page.locator('.canvas-wrap').boundingBox();
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.42);
+    await page.waitForTimeout(2500);
+    await page.click('#exit-studio'); await page.waitForTimeout(600);
+    await page.locator('[data-view="work"]').first().click(); await page.waitForTimeout(500);
+    const order = await page.evaluate(() => [...document.querySelector('#page-grid').children].map(e => e.matches('.shelf-title') ? e.textContent : e.querySelector('.saved-chip')?.textContent));
+    const done = order.filter(x => x === 'Finished').length, going = order.filter(x => x === 'Saved').length;
+    const want = [`Still colouring (${going})`, ...Array(going).fill('Saved'), `Finished (${done})`, ...Array(done).fill('Finished')];
+    // A message with a button has to use the width of a phone, not half of it.
+    const toastBox = await page.evaluate(() => { const t = document.querySelector('#toast'), old = t.innerHTML; t.textContent = 'This area reaches the page edge or covers much of the page, so it is kept clear.'; const w = t.getBoundingClientRect().width; t.innerHTML = old; return w; });
+    if (toastBox > Math.min(w - 40, 400)) ok(`a long message is ${Math.round(toastBox)} pixels wide`); else fail(tag, `a long message is squeezed to ${Math.round(toastBox)} pixels`);
+    if (going && done && JSON.stringify(order) === JSON.stringify(want)) ok(`My work has two shelves: ${order.filter(x => /\(/.test(x)).join(', ')}`); else fail(tag, `My work shelves are wrong: ${order.join(' | ')}`);
+  }
   await noOverflow(page, `${tag} my work`);
   await audit(page, `${tag} my work`);
   await capture(page, `${tag.replace(/ /g, '-')}-my-work`);

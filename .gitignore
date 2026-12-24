@@ -26,6 +26,41 @@ test-artifacts/
 !/dist/thumbs/festivals-025.webp
 !/dist/thumbs/india-047.webp
 !/dist/thumbs/india-048.webp
+# Seventeen more, made the same way on 24 December 2026 (see README.md).
+!/dist/pages/holidays-001.webp
+!/dist/thumbs/holidays-001.webp
+!/dist/pages/holidays-002.webp
+!/dist/thumbs/holidays-002.webp
+!/dist/pages/holidays-003.webp
+!/dist/thumbs/holidays-003.webp
+!/dist/pages/holidays-004.webp
+!/dist/thumbs/holidays-004.webp
+!/dist/pages/holidays-005.webp
+!/dist/thumbs/holidays-005.webp
+!/dist/pages/holidays-006.webp
+!/dist/thumbs/holidays-006.webp
+!/dist/pages/holidays-007.webp
+!/dist/thumbs/holidays-007.webp
+!/dist/pages/holidays-008.webp
+!/dist/thumbs/holidays-008.webp
+!/dist/pages/holidays-009.webp
+!/dist/thumbs/holidays-009.webp
+!/dist/pages/holidays-010.webp
+!/dist/thumbs/holidays-010.webp
+!/dist/pages/festivals-026.webp
+!/dist/thumbs/festivals-026.webp
+!/dist/pages/festivals-027.webp
+!/dist/thumbs/festivals-027.webp
+!/dist/pages/festivals-028.webp
+!/dist/thumbs/festivals-028.webp
+!/dist/pages/festivals-029.webp
+!/dist/thumbs/festivals-029.webp
+!/dist/pages/cats-071.webp
+!/dist/thumbs/cats-071.webp
+!/dist/pages/owls-051.webp
+!/dist/thumbs/owls-051.webp
+!/dist/pages/butterflies-051.webp
+!/dist/thumbs/butterflies-051.webp
 /dist/hero.webp
 
 # Share pages and their preview pictures, written at build time by scripts/build-share-pages.py

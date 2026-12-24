@@ -50,3 +50,10 @@ test('No two pages of one collection share a name',()=>{
  const seen=new Map();
  for(const p of catalog.pages){const key=p.book+'|'+p.name.toLowerCase();assert.ok(!seen.has(key),p.id+' and '+seen.get(key)+' are both named '+p.name);seen.set(key,p.id);}
 });
+
+test('the library opens on the holiday pages from 1 December to 6 January only',()=>{
+ const src=readFileSync(new URL('../dist/brand.js',import.meta.url),'utf8'),fn=src.match(/export (function seasonalBook\([^\n]*)/)[1];
+ const seasonal=new Function(`${fn};return seasonalBook`)();
+ for(const [y,m,d,want] of [[2026,11,1,'holidays'],[2026,11,25,'holidays'],[2027,0,6,'holidays'],[2027,0,7,''],[2026,10,30,''],[2027,5,15,'']])assert.equal(seasonal(new Date(y,m,d)),want,`${y}-${m+1}-${d}`);
+ assert.ok(catalog.books.some(b=>b.id==='holidays'));
+});

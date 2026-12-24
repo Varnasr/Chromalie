@@ -6934,6 +6934,176 @@
       "path": "dist/thumbs/india-048.webp",
       "bytes": 17538,
       "sha256": "d2e412a02af7042a5f174e7c8ecd2b4091063066190c297b76dcb7539e8b5832"
+    },
+    {
+      "path": "dist/pages/holidays-001.webp",
+      "bytes": 67394,
+      "sha256": "8fe913667f7e9284f8a591f0838d821fa08db0bb152e737068e6eba2816c6826"
+    },
+    {
+      "path": "dist/thumbs/holidays-001.webp",
+      "bytes": 18410,
+      "sha256": "e0efcdda07a6f34167eda43938abf36071a7b1968bc66785eca0fff6dcfb6a1d"
+    },
+    {
+      "path": "dist/pages/holidays-002.webp",
+      "bytes": 76292,
+      "sha256": "38757f45c804492b7d8c5b0ef808eb16fb885b2e354ebfdc3d6106f2c9dec484"
+    },
+    {
+      "path": "dist/thumbs/holidays-002.webp",
+      "bytes": 19786,
+      "sha256": "71e8d48122ee3d2dbd004f0c00c09adf70f532bb53d0d249c0f668229ea3d4b5"
+    },
+    {
+      "path": "dist/pages/holidays-003.webp",
+      "bytes": 102242,
+      "sha256": "519104c0a4c089ddb8af1d78c0e7ff3aeb7a8464b3f8f1a42f731e6bbfd721ee"
+    },
+    {
+      "path": "dist/thumbs/holidays-003.webp",
+      "bytes": 21798,
+      "sha256": "91669e299ababefccec99c7ea9e080e8be2ecc690700ec036c51e4e3b903f76d"
+    },
+    {
+      "path": "dist/pages/holidays-004.webp",
+      "bytes": 84506,
+      "sha256": "dbc651f8a0bd334c0fdfdfb510d107cce7abd3cc26af46aaf79e71c7bc784cdf"
+    },
+    {
+      "path": "dist/thumbs/holidays-004.webp",
+      "bytes": 20774,
+      "sha256": "48af21526c967b41c1d178d30f8bf409d356c22440f6cd3b6b46cc7f403e2e72"
+    },
+    {
+      "path": "dist/pages/holidays-005.webp",
+      "bytes": 82162,
+      "sha256": "306708c946fce848c3449c13045089ebea3d9a5b6dd0678635bf33c9ab13cff4"
+    },
+    {
+      "path": "dist/thumbs/holidays-005.webp",
+      "bytes": 21178,
+      "sha256": "a30a4fe753c4edcef3c813a3fe38aad743a4ccf86808e9f39fe06a49cdae51ff"
+    },
+    {
+      "path": "dist/pages/holidays-006.webp",
+      "bytes": 99972,
+      "sha256": "63b8c40bb1676f23cf168f6d8e5bf239e9e394b9256871ef56982b5c69cc476e"
+    },
+    {
+      "path": "dist/thumbs/holidays-006.webp",
+      "bytes": 24432,
+      "sha256": "bde6f56d0e1a4910532e40c2f7d8710f66f0a95ae912876769f2797d8a8a6950"
+    },
+    {
+      "path": "dist/pages/holidays-007.webp",
+      "bytes": 67678,
+      "sha256": "1dd399de7723300dfe0c810b3bfcbac402be3a4a4efca11a9af7269ea5c57c43"
+    },
+    {
+      "path": "dist/thumbs/holidays-007.webp",
+      "bytes": 18368,
+      "sha256": "a89adcf641d3fa924579e303430f8a4f0c538275e666b241d03a8c5f60cc2bd1"
+    },
+    {
+      "path": "dist/pages/holidays-008.webp",
+      "bytes": 87064,
+      "sha256": "c3bfae3d548fd2c339819196255713a5cff8782b2a8ec7581244d46f0c31471f"
+    },
+    {
+      "path": "dist/thumbs/holidays-008.webp",
+      "bytes": 25022,
+      "sha256": "b8efbdec32ac484c1ac965ade6e1f486ef8f0326ecc7d4ac821af371d82f546d"
+    },
+    {
+      "path": "dist/pages/holidays-009.webp",
+      "bytes": 77880,
+      "sha256": "731803a86d80a84b8e040a6220893bb01cda6d240d06d738e39965cf0aa330db"
+    },
+    {
+      "path": "dist/thumbs/holidays-009.webp",
+      "bytes": 21438,
+      "sha256": "16da16a876fc2783c703aefbccd24f7e44d73211aedb0855b0edf0bd76d1df24"
+    },
+    {
+      "path": "dist/pages/holidays-010.webp",
+      "bytes": 77412,
+      "sha256": "aaf7c2b09e3596c155a3d91a78f7fe07fe4f0a5a01f65a913aa97d3f909ac1bc"
+    },
+    {
+      "path": "dist/thumbs/holidays-010.webp",
+      "bytes": 19964,
+      "sha256": "62a7ff3e10bddd5525f513e6ac6da8bc2db48b475fc77cdc16bea592a1232de0"
+    },
+    {
+      "path": "dist/pages/festivals-026.webp",
+      "bytes": 108944,
+      "sha256": "b34ba45a946684481c3571c9ea11df3565607393fa247edb56c43baf6009874e"
+    },
+    {
+      "path": "dist/thumbs/festivals-026.webp",
+      "bytes": 27598,
+      "sha256": "127fbf46134d63baed4f512744aa25d4cbb0916cef1c1f71644d36dad9bb16ad"
+    },
+    {
+      "path": "dist/pages/festivals-027.webp",
+      "bytes": 63088,
+      "sha256": "af76111f41f451570bc44cabe25cc5ceb0992aed7c2f5119de840247559649b5"
+    },
+    {
+      "path": "dist/thumbs/festivals-027.webp",
+      "bytes": 18140,
+      "sha256": "0df16c30bf58fc1dec820bee73ca456a956629a1ae458975d4481e66aca8502c"
+    },
+    {
+      "path": "dist/pages/festivals-028.webp",
+      "bytes": 96180,
+      "sha256": "663b58a3db5f792c541f88e98c5c9838dd1a4b9dd6a88cc74dce76d39578891b"
+    },
+    {
+      "path": "dist/thumbs/festivals-028.webp",
+      "bytes": 23540,
+      "sha256": "21a77de310adc73e40bca3693f400dfde7f14681c5d1ad31dfc2c6ddcd690ffe"
+    },
+    {
+      "path": "dist/pages/festivals-029.webp",
+      "bytes": 82868,
+      "sha256": "6f2b43910e9783598071a59defe2e3ddc988a6149be078abd87ba473faedee19"
+    },
+    {
+      "path": "dist/thumbs/festivals-029.webp",
+      "bytes": 22768,
+      "sha256": "4b9c6e16cad7791605a0ebc3c562455c9da4d5d2f6f947f4f164f5a3d7e4178c"
+    },
+    {
+      "path": "dist/pages/cats-071.webp",
+      "bytes": 80262,
+      "sha256": "b9a14f45aac2089ed0d81e32d7d83c0fa2684fa500c1d794292e0d478e874094"
+    },
+    {
+      "path": "dist/thumbs/cats-071.webp",
+      "bytes": 23320,
+      "sha256": "b16385e503d316c1d336697331140913850a54a50509d286dedf912621ac2477"
+    },
+    {
+      "path": "dist/pages/owls-051.webp",
+      "bytes": 63200,
+      "sha256": "560751f61299907434dd3cec3cc5d38132a943bd4c62bb77b7d33c8f761984f3"
+    },
+    {
+      "path": "dist/thumbs/owls-051.webp",
+      "bytes": 19404,
+      "sha256": "2131fcbb8f2e62c1cffc102a73b7629386ec73648ae7336a5773365bc7615b8c"
+    },
+    {
+      "path": "dist/pages/butterflies-051.webp",
+      "bytes": 91898,
+      "sha256": "f8fb15d1996ab4f5d93075ad883bc887a1cf59fa288a490a46e7f64a839538e1"
+    },
+    {
+      "path": "dist/thumbs/butterflies-051.webp",
+      "bytes": 26346,
+      "sha256": "381640f70cc0ed0e8bd3d2080385fd92c0fdbae182f4e4b99d8ca5677f87c148"
     }
   ]
 }

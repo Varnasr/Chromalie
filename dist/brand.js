@@ -9,8 +9,11 @@ export const collectionNames={
  dragons:{title:'Here be dragons',subject:'Dragons'},
  cats:{title:'Velvet paws',subject:'Cats'},
  india:{title:'Around India',subject:'India'},
- festivals:{title:'Festivals of India',subject:'Festivals'}
+ festivals:{title:'Festivals of India',subject:'Festivals'},
+ holidays:{title:'Christmas and New Year',subject:'Holidays'}
 };
+// From 1 December to 6 January the library opens on the holiday pages; the rest of the year they keep their place.
+export function seasonalBook(date=new Date()){const m=date.getMonth(),d=date.getDate();return m===11||(m===0&&d<=6)?'holidays':'';}
 export function applyCollectionNames(catalog){
  for(const book of catalog.books){const name=collectionNames[book.id];if(name){book.originalTitle=book.originalTitle||book.title;Object.assign(book,name);}}
  for(const page of catalog.pages){const name=collectionNames[page.book];if(name){page.originalTitle=page.originalTitle||page.title;page.subject=name.subject;page.series=`${name.title} · ${String(page.number).padStart(2,'0')}`;page.title=page.name||page.series;}

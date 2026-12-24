@@ -797,3 +797,9 @@ img,svg,video,canvas{max-width:100%}
 #library.is-work .surprise{display:none}
 .filters button[hidden]{display:none}
 @media print{.page-tools,.surprise{display:none!important}}
+
+/* The two shelves of My work: pages in progress, then finished pages. */
+.page-grid .shelf-title{grid-column:1/-1;margin:8px 0 0;padding-top:20px;border-top:1px solid var(--line);font:normal 22px var(--serif);letter-spacing:-.3px}
+.page-grid .shelf-title:first-child{border-top:0;margin-top:0}
+/* Fixed at left:50%, a message shrinks to half the screen unless its width comes from its words. */
+#toast{width:max-content;max-width:calc(100% - 30px)}
