@@ -56,7 +56,7 @@ def main():
     for page in catalog['pages']:
         name = page.get('name') or page['title']
         series = f"{NAMES.get(page['book'], page['book'])} · {page['number']:02d}"
-        title = f'{name} · a colouring page on Chromalie'
+        title = f'{name}, a colouring page | Chromalie'
         words = f"{name}, from {series}. {page.get('shapes', 0)} shapes to colour, free, in your browser. No account."
         made = card(page)
         if made:
